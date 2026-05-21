@@ -657,7 +657,7 @@ export function createTypeEvaluator(
 
     let functionRecursionMap = new Map<number, FunctionRecursionInfo[]>();
     let codeFlowAnalyzerCache = new Map<number, CodeFlowAnalyzerCacheEntry[]>();
-    const callArgumentMap = new Map<ExpressionNode, { paramName?: string; argExpr: ExpressionNode }[]>();
+    const callArgumentMap = new Map<ExpressionNode, { paramName?: string; argExpr: ExpressionNode; paramCategory?: ParamCategory; mapsToVarArgList?: boolean }[]>();
     let typeCache = new Map<number, TypeCacheEntry>();
     let effectiveTypeCache = new Map<number, Map<string, EffectiveTypeResult>>();
     let expectedTypeCache = new Map<number, ExpectedTypeCacheEntry>();
@@ -12535,8 +12535,10 @@ export function createTypeEvaluator(
         if (errorNode.nodeType === ParseNodeType.Call && !isSpeculativeModeInUse(errorNode)) {
             const list = matchResults.argParams.map(ap => ({
                 paramName: ap.paramName,
-                argExpr: ap.argument.valueExpression
-            })).filter(x => !!x.argExpr) as { paramName?: string; argExpr: ExpressionNode }[];
+                argExpr: ap.argument.valueExpression,
+                paramCategory: ap.paramCategory,
+                mapsToVarArgList: ap.mapsToVarArgList,
+            })).filter(x => !!x.argExpr) as { paramName?: string; argExpr: ExpressionNode; paramCategory?: ParamCategory; mapsToVarArgList?: boolean }[];
             callArgumentMap.set(errorNode, list);
         }
 

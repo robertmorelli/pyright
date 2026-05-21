@@ -698,7 +698,7 @@ export interface TypeEvaluator {
 
     isNodeReachable: (node: ParseNode, sourceNode?: ParseNode | undefined) => boolean;
     isAfterNodeReachable: (node: ParseNode) => boolean;
-    getCallArgsMapping?: (node: ExpressionNode) => { paramName?: string; argExpr: ExpressionNode }[] | undefined;
+    getCallArgsMapping?: (node: ExpressionNode) => { paramName?: string; argExpr: ExpressionNode; paramCategory?: ParamCategory; mapsToVarArgList?: boolean }[] | undefined;
 
     getNodeReachability: (node: ParseNode, sourceNode?: ParseNode | undefined) => Reachability;
     getAfterNodeReachability: (node: ParseNode) => Reachability;
