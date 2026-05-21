@@ -14,6 +14,7 @@ export interface IncandescentUsageInfo {
     kind: IncandescentUsageKind;
     valueNode?: ParseNode | undefined;
     syntheticDeclaration?: any;
+    declarations?: any[];
 }
 
 function isScopeBoundary(node: ParseNode): boolean {
@@ -40,7 +41,7 @@ function isCallTarget(node: ParseNode): boolean {
     if (node.nodeType === ParseNodeType.Call) return true;
     let cur: ParseNode | undefined = node;
     while (cur) {
-        const parent = cur.parent;
+        const parent: ParseNode | undefined = cur.parent;
         if (!parent) return false;
         if (parent.nodeType === ParseNodeType.Call && parent.d.leftExpr === cur) return true;
         if (parent.nodeType === ParseNodeType.MemberAccess && parent.d.member === cur) {
@@ -55,7 +56,7 @@ function isCallTarget(node: ParseNode): boolean {
 function enclosingMatchSubject(node: ParseNode): ParseNode | undefined {
     let cur: ParseNode | undefined = node;
     while (cur) {
-        const parent = cur.parent;
+        const parent: ParseNode | undefined = cur.parent;
         if (!parent) return undefined;
         if (parent.nodeType === ParseNodeType.Match) return parent.d.expr;
         cur = parent;
@@ -110,7 +111,7 @@ export function getIncandescentUsageInfo(useNode: ParseNode): IncandescentUsageI
     if (isCallTarget(useNode)) return { kind: 'call' };
     let cur: ParseNode | undefined = useNode;
     while (cur) {
-        const parent = cur.parent;
+        const parent: ParseNode | undefined = cur.parent;
         if (!parent) return { kind: 'read' };
 
         if (parent.nodeType === ParseNodeType.MemberAccess && parent.d.leftExpr === cur) {

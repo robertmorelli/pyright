@@ -1,6 +1,7 @@
 /* Incandescent override/tie helpers. */
 
-import { ClassType, TypeCategory } from './types';
+import { DiagnosticAddendum } from '../common/diagnostic';
+import { ClassType, isFunctionOrOverloaded, TypeCategory } from './types';
 import { TypeEvaluator } from './typeEvaluatorTypes';
 import { DeclarationType } from './declaration';
 
@@ -43,7 +44,9 @@ export function getIncandescentOverridePairs(evaluator: TypeEvaluator, classType
                             const baseType = evaluator.getTypeForDeclaration(baseDecl)?.type;
                             // Ask Pyright to validate the relationship. We use the result as a
                             // semantic guard only; parameter tie spans below remain declaration-based.
-                            if (derivedType && baseType) evaluator.validateOverrideMethod(baseType as any, derivedType as any, ancestor);
+                            if (derivedType && baseType && isFunctionOrOverloaded(derivedType)) {
+                                evaluator.validateOverrideMethod(baseType, derivedType, ancestor, new DiagnosticAddendum());
+                            }
                         } catch {}
                     }
                 }
