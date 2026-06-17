@@ -657,6 +657,7 @@ export function createTypeEvaluator(
 
     let functionRecursionMap = new Map<number, FunctionRecursionInfo[]>();
     let codeFlowAnalyzerCache = new Map<number, CodeFlowAnalyzerCacheEntry[]>();
+    const callArgumentMap = new Map<ExpressionNode, { paramName?: string; argExpr: ExpressionNode; paramCategory?: ParamCategory; mapsToVarArgList?: boolean }[]>();
     let typeCache = new Map<number, TypeCacheEntry>();
     let effectiveTypeCache = new Map<number, Map<string, EffectiveTypeResult>>();
     let expectedTypeCache = new Map<number, ExpectedTypeCacheEntry>();
@@ -12530,6 +12531,16 @@ export function createTypeEvaluator(
         inferenceContext: InferenceContext | undefined
     ): CallResult {
         const matchResults = matchArgsToParams(errorNode, argList, typeResult, 0);
+
+        if (errorNode.nodeType === ParseNodeType.Call && !isSpeculativeModeInUse(errorNode)) {
+            const list = matchResults.argParams.map(ap => ({
+                paramName: ap.paramName,
+                argExpr: ap.argument.valueExpression,
+                paramCategory: ap.paramCategory,
+                mapsToVarArgList: ap.mapsToVarArgList,
+            })).filter(x => !!x.argExpr) as { paramName?: string; argExpr: ExpressionNode; paramCategory?: ParamCategory; mapsToVarArgList?: boolean }[];
+            callArgumentMap.set(errorNode, list);
+        }
 
         if (matchResults.argumentErrors) {
             // Evaluate types of all args. This will ensure that referenced symbols are
@@ -28869,6 +28880,7 @@ export function createTypeEvaluator(
         validateInitSubclassArgs,
         isNodeReachable,
         isAfterNodeReachable,
+        getCallArgsMapping: (node) => callArgumentMap.get(node),
         getNodeReachability,
         getAfterNodeReachability,
         isAsymmetricAccessorAssignment,
